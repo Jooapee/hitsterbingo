@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bingo category picker</title>
+<meta name="claude:search" content="A tap-to-pick category randomizer for music bingo games such as Hitster Bingo. Tap the large colour panel to get a random category, with easy and hard category sets.">
+<style>
+:root{color-scheme:light;--bg:#fff;--fg:#17131f;--line:#c9c4d3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#17131f;--fg:#f4f1fa;--line:#4a4359}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#17131f;--fg:#f4f1fa;--line:#4a4359}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif}
+main{max-width:28rem;margin:auto;padding:1rem}
+#pick{width:100%;min-height:65vh;border:0;border-radius:1.5rem;background:#3b2f63;color:#fff;font:800 2.5rem/1.15 system-ui,sans-serif;padding:1.5rem;overflow-wrap:anywhere;cursor:pointer}
+#mode{display:flex;gap:.5rem;margin-bottom:1rem}
+#mode button{flex:1;padding:.75rem;font:700 1.1rem system-ui,sans-serif;border:2px solid var(--line);border-radius:.75rem;background:var(--bg);color:var(--fg);cursor:pointer}
+#mode button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+</style></head><body><main>
+<div id="mode" role="group" aria-label="Difficulty"><button aria-pressed="true">Easy</button><button aria-pressed="false">Hard</button></div>
+<button id="pick" aria-live="polite">Tap to pick</button>
+
+</main>
+<script>
+// green, pink, yellow, purple, blue
+const colors=['#80d66b','#ff6fae','#ffd23f','#b388ff','#4cc9f0'];
+const sets=[['Group or solo artist','Before 2000?','Year, 4 up or down','Decade','Year, 2 up or down'],
+['Song title','Exact year','Name of the group or singer','Decade','Year, 3 up or down']];
+const btn=document.getElementById('pick'),tabs=[...document.querySelectorAll('#mode button')];
+let mode=0,busy=false,current=null,hist=[];
+function show(i){btn.style.background=colors[i];btn.style.color='#17131f';btn.textContent=sets[mode][i]}
+function pick(){const [a,b]=hist.slice(-2);const ok=[0,1,2,3,4].filter(i=>!(a===b&&i===a));return ok[Math.floor(Math.random()*ok.length)]}
+function done(r){current=r;hist=[...hist.slice(-1),r];show(r);busy=false}
+tabs.forEach((t,m)=>t.onclick=()=>{if(busy)return;mode=m;tabs.forEach((x,j)=>x.setAttribute('aria-pressed',j===m));if(current!==null)show(current)});
+btn.onclick=()=>{if(busy)return;const r=pick();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return done(r);busy=true;let k=0;(function step(){if(k<12){show(k%5);k++;setTimeout(step,50+k*8)}else done(r)})()};
+</script></body></html>
